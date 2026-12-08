@@ -279,7 +279,7 @@ function applyLang(lang) {
   state.lang = lang;
   document.documentElement.lang = lang;
   translatePage(document, lang);
-  el.lang.setAttribute('aria-checked', String(lang === DEFAULT_LANG));
+  for (const option of el.lang.children) option.setAttribute('aria-pressed', String(option.dataset.code === lang));
   applyTheme(currentTheme());
   if (!el.error.hidden) el.error.textContent = t('hex.error');
   if (el.brandScale.children.length) render();
@@ -291,11 +291,14 @@ el.theme.addEventListener('click', () => {
   remember(THEME_KEY, theme);
 });
 
-el.lang.addEventListener('click', () => {
-  const lang = state.lang === DEFAULT_LANG ? 'uk' : DEFAULT_LANG;
-  applyLang(lang);
-  remember(LANG_KEY, lang);
-});
+for (const option of el.lang.children) {
+  option.addEventListener('click', () => {
+    const lang = option.dataset.code;
+    if (lang === state.lang) return;
+    applyLang(lang);
+    remember(LANG_KEY, lang);
+  });
+}
 
 // Англійська вже в розмітці, тому на старті перекладаємо лише збережену українську.
 if (state.lang === DEFAULT_LANG) applyTheme(currentTheme());

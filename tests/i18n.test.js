@@ -46,6 +46,12 @@ describe('розмітка і мова за замовчуванням', () => {
     for (const [name, html] of Object.entries(pages)) assert.match(html, /<html lang="en"/, name);
   });
 
+  test('перемикач мови має дві опції, вибрана мова за замовчуванням', () => {
+    const options = [...pages['index.html'].matchAll(/class="lang__option" data-code="([a-z]+)" aria-pressed="(true|false)"/g)];
+    assert.deepEqual(options.map((m) => m[1]), Object.keys(MESSAGES).reverse());
+    assert.deepEqual(options.filter((m) => m[2] === 'true').map((m) => m[1]), [DEFAULT_LANG]);
+  });
+
   test('текст у розмітці збігається з англійським словником', () => {
     for (const [name, html] of Object.entries(pages)) {
       for (const [, key, text] of html.matchAll(/\sdata-i18n="([^"]+)"[^>]*>([^<]*)</g)) {
