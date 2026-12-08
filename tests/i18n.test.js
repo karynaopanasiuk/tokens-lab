@@ -46,10 +46,9 @@ describe('розмітка і мова за замовчуванням', () => {
     for (const [name, html] of Object.entries(pages)) assert.match(html, /<html lang="en"/, name);
   });
 
-  test('перемикач мови має дві опції, вибрана мова за замовчуванням', () => {
-    const options = [...pages['index.html'].matchAll(/class="lang__option" data-code="([a-z]+)" aria-pressed="(true|false)"/g)];
-    assert.deepEqual(options.map((m) => m[1]), Object.keys(MESSAGES).reverse());
-    assert.deepEqual(options.filter((m) => m[2] === 'true').map((m) => m[1]), [DEFAULT_LANG]);
+  test('кнопка мови підписана мовою, на яку перемкне', () => {
+    const label = translate(DEFAULT_LANG, 'lang.toggle', { label: 'UA' });
+    assert.ok(pages['index.html'].includes(`id="lang-toggle" aria-label="${label}">UA</button>`));
   });
 
   test('текст у розмітці збігається з англійським словником', () => {

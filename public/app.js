@@ -30,7 +30,7 @@ const el = {
   copyCss: $('#copy-css'),
   share: $('#share'),
   theme: $('#theme-toggle'),
-  lang: $('#lang-switch'),
+  lang: $('#lang-toggle'),
   toast: $('#toast'),
 };
 
@@ -257,6 +257,8 @@ document.addEventListener('click', (event) => {
 
 const THEME_LABELS = { dark: 'theme.light', light: 'theme.dark' };
 const currentTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+// Як і кнопка теми, кнопка мови підписана тим, на що перемкне.
+const NEXT_LANG = { en: { code: 'uk', label: 'UA' }, uk: { code: 'en', label: 'EN' } };
 
 // Кнопка підписана тим, на що перемкне: у темній темі «Light», у світлій «Dark».
 function applyTheme(theme) {
@@ -279,7 +281,9 @@ function applyLang(lang) {
   state.lang = lang;
   document.documentElement.lang = lang;
   translatePage(document, lang);
-  for (const option of el.lang.children) option.setAttribute('aria-pressed', String(option.dataset.code === lang));
+  const { label } = NEXT_LANG[lang];
+  el.lang.textContent = label;
+  el.lang.setAttribute('aria-label', t('lang.toggle', { label }));
   applyTheme(currentTheme());
   if (!el.error.hidden) el.error.textContent = t('hex.error');
   if (el.brandScale.children.length) render();
@@ -291,14 +295,11 @@ el.theme.addEventListener('click', () => {
   remember(THEME_KEY, theme);
 });
 
-for (const option of el.lang.children) {
-  option.addEventListener('click', () => {
-    const lang = option.dataset.code;
-    if (lang === state.lang) return;
-    applyLang(lang);
-    remember(LANG_KEY, lang);
-  });
-}
+el.lang.addEventListener('click', () => {
+  const { code } = NEXT_LANG[state.lang];
+  applyLang(code);
+  remember(LANG_KEY, code);
+});
 
 // Англійська вже в розмітці, тому на старті перекладаємо лише збережену українську.
 if (state.lang === DEFAULT_LANG) applyTheme(currentTheme());

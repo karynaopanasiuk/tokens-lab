@@ -76,7 +76,6 @@
   --page: #ffffff;
   --fill: #f4f3ef; /* підсвітка на білому: активна вкладка, наведення на кнопку */
   --card: #ffffff;
-  --segment-on: #f4f3ef; /* плашка вибраної мови */
   --line: #e3e1d9;
   --line-field: #cfccc1;
   --ink: #141413;
@@ -118,7 +117,6 @@
   --page: #141413;
   --fill: #141413;
   --card: #1c1c1a;
-  --segment-on: #2e2d2a;
   --line: #2e2d2a;
   --line-field: #46443f;
   --ink: #f4f3ef;
@@ -278,38 +276,6 @@ html[data-translating] body > * {
 .topbar__actions {
   display: flex;
   gap: 8px;
-}
-
-.lang {
-  display: flex;
-  gap: 2px;
-  height: 40px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.lang__option {
-  min-width: 32px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.lang__option:hover {
-  color: var(--ink);
-}
-
-/* Вибраний сегмент залежить від lang на <html>, тому правильний вже до JS. */
-:root[lang='uk'] .lang__option[data-code='uk'],
-:root[lang='en'] .lang__option[data-code='en'] {
-  background: var(--segment-on);
-  color: var(--ink);
 }
 
 .logo {
@@ -1270,7 +1236,7 @@ html[data-translating] body > * {
   }
 }
 
-/* --- вузький екран: щоб шапка вмістила перемикач мови, від логотипа лишається квадрат --- */
+/* --- вузький екран: щоб шапка вмістилася, від логотипа лишається квадрат --- */
 
 @media (max-width: 479px) {
   .topbar__inner {
