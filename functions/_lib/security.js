@@ -1,9 +1,9 @@
 // Заголовки безпеки для відповідей, які віддає функція (/p/:id). Для статичних файлів те саме
 // лежить у public/_headers: _headers не діє на відповіді функцій. tests/headers.test.js стежить,
-// щоб значення збігалися, а хеш відповідав інлайн-скрипту теми в index.html і 404.html.
+// щоб значення збігалися, а хеш відповідав інлайн-скрипту теми і мови в index.html і 404.html.
 
-// sha256 інлайн-скрипта теми. Змінили скрипт, перерахуйте хеш (тест покаже новий).
-export const THEME_SCRIPT_HASH = 'sha256-aHspU/VlP/dJJ4j3fJLw7CxQLdMMwANLB/uhy7zaPv4=';
+// sha256 інлайн-скрипта теми і мови. Змінили скрипт, перерахуйте хеш (тест покаже новий).
+export const THEME_SCRIPT_HASH = 'sha256-Ddv7GSPfEeVePt46YkQTT9ISelNUve+6vk3AsZJgfiY=';
 
 // style-src-attr 'unsafe-inline' потрібен, бо інтерфейс ставить style="..." у розмітці свотчів і чипів.
 export const CONTENT_SECURITY_POLICY = [

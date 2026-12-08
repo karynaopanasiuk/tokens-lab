@@ -1,60 +1,83 @@
 <!doctype html>
-<html lang="uk" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tokens Lab</title>
   <script>
-    // Тема виставляється до першого малювання, щоб не було спалаху. За замовчуванням темна.
-    try { var savedTheme = localStorage.getItem('tokens-lab-theme'); } catch (e) {}
-    document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    // Тема і мова виставляються до першого малювання, щоб не було спалаху. За замовчуванням темна й англійська.
+    // Український текст підставляє JS, тому до того сторінка прихована (але не довше 4 секунд).
+    try {
+      var savedTheme = localStorage.getItem('tokens-lab-theme');
+      var savedLang = localStorage.getItem('tokens-lab-lang');
+    } catch (e) {}
+    var root = document.documentElement;
+    root.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    if (savedLang === 'uk') {
+      root.lang = 'uk';
+      root.dataset.translating = '';
+      setTimeout(function () { delete root.dataset.translating; }, 4000);
+      ['geist-cyrillic', 'geist-mono-cyrillic'].forEach(function (name) {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'font';
+        link.type = 'font/woff2';
+        link.crossOrigin = '';
+        link.href = '/fonts/' + name + '.woff2';
+        document.head.appendChild(link);
+      });
+    }
   </script>
-  <meta name="description" content="Введи hex бренду - отримаєш шкалу 50-950, токени для світлої і темної теми та перевірку контрасту WCAG.">
+  <meta name="description" data-i18n-content="meta.description" content="Enter your brand hex to get a 50-950 scale, light and dark theme tokens and a WCAG contrast check.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect width='18' height='18' rx='5' fill='%234f46e5'/%3E%3C/svg%3E">
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/geist-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/geist-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="modulepreload" href="/color.js">
   <link rel="modulepreload" href="/tokens.js">
+  <link rel="modulepreload" href="/i18n.js">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#scale">До результатів</a>
+  <a class="skip" href="#scale" data-i18n="skip">Skip to results</a>
 
   <header class="topbar">
     <div class="topbar__inner">
-      <a class="logo" href="/"><span class="logo__mark" aria-hidden="true"></span>Tokens Lab</a>
-      <nav class="nav" aria-label="Розділи">
-        <a href="#scale">Шкала</a>
-        <a href="#tokens">Токени</a>
-        <a href="#contrast">Контраст</a>
-        <a href="#export">Експорт</a>
+      <a class="logo" href="/"><span class="logo__mark" aria-hidden="true"></span><span class="logo__word">Tokens Lab</span></a>
+      <nav class="nav" data-i18n-aria-label="nav.label" aria-label="Sections">
+        <a href="#scale" data-i18n="nav.scale">Scale</a>
+        <a href="#tokens" data-i18n="nav.tokens">Tokens</a>
+        <a href="#contrast" data-i18n="nav.contrast">Contrast</a>
+        <a href="#export" data-i18n="nav.export">Export</a>
       </nav>
       <span class="topbar__spacer"></span>
       <div class="topbar__actions">
-        <button type="button" class="btn btn--outline" id="theme-toggle" aria-label="Світла, перемкнути тему">Світла</button>
-        <button type="button" class="btn btn--primary" id="share">Поділитися</button>
+        <button type="button" class="lang" id="lang-switch" role="switch" aria-checked="true" data-i18n-aria-label="lang.switch" aria-label="UA EN, English interface">
+          <span class="lang__code" data-code="uk" aria-hidden="true">UA</span>
+          <span class="lang__track" aria-hidden="true"><span class="lang__thumb"></span></span>
+          <span class="lang__code" data-code="en" aria-hidden="true">EN</span>
+        </button>
+        <button type="button" class="btn btn--outline" id="theme-toggle" aria-label="Light, switch theme">Light</button>
+        <button type="button" class="btn btn--primary" id="share" data-i18n="share">Share</button>
       </div>
     </div>
   </header>
 
   <div class="shell">
-    <aside class="panel" aria-label="Бренд-колір">
+    <aside class="panel" data-i18n-aria-label="panel.label" aria-label="Brand color">
       <div class="panel__inner">
-        <p class="eyebrow">01 / Бренд-колір</p>
+        <p class="eyebrow" data-i18n="panel.eyebrow">01 / Brand color</p>
 
         <div class="intro">
-          <h1 class="intro__title">Один колір. Уся система токенів.</h1>
-          <p class="intro__text">Введи hex бренду - отримаєш шкалу 50-950, токени для світлої і темної теми та перевірку контрасту WCAG.</p>
+          <h1 class="intro__title" data-i18n="intro.title">One color. A whole token system.</h1>
+          <p class="intro__text" data-i18n="intro.text">Enter your brand hex to get a 50-950 scale, light and dark theme tokens and a WCAG contrast check.</p>
         </div>
 
         <div class="field">
           <label class="field__label" for="hex-input">Hex</label>
           <div class="hexbox" id="hexbox">
-            <label class="hexbox__chip" id="hex-chip" title="Обрати колір">
-              <span class="sr-only">Обрати колір у пікері</span>
+            <label class="hexbox__chip" id="hex-chip" data-i18n-title="picker.title" title="Pick a color">
+              <span class="sr-only" data-i18n="picker.label">Open the color picker</span>
               <input class="hexbox__picker" id="hex-picker" type="color" value="#4f46e5">
             </label>
             <span class="hexbox__hash" aria-hidden="true">#</span>
@@ -64,19 +87,19 @@
         </div>
 
         <div class="field">
-          <span class="field__label" id="presets-label">Спробуй</span>
+          <span class="field__label" id="presets-label" data-i18n="presets.label">Try</span>
           <div class="presets" id="presets" role="group" aria-labelledby="presets-label">
-            <button type="button" class="preset" data-hex="#4F46E5"><span class="preset__dot" style="--dot: #4F46E5"></span>Індиго</button>
-            <button type="button" class="preset" data-hex="#FACC15"><span class="preset__dot" style="--dot: #FACC15"></span>Жовтий</button>
-            <button type="button" class="preset" data-hex="#0F766E"><span class="preset__dot" style="--dot: #0F766E"></span>Бірюза</button>
-            <button type="button" class="preset" data-hex="#E4572E"><span class="preset__dot" style="--dot: #E4572E"></span>Теракота</button>
+            <button type="button" class="preset" data-hex="#4F46E5"><span class="preset__dot" style="--dot: #4F46E5"></span><span data-i18n="preset.indigo">Indigo</span></button>
+            <button type="button" class="preset" data-hex="#FACC15"><span class="preset__dot" style="--dot: #FACC15"></span><span data-i18n="preset.yellow">Yellow</span></button>
+            <button type="button" class="preset" data-hex="#0F766E"><span class="preset__dot" style="--dot: #0F766E"></span><span data-i18n="preset.teal">Teal</span></button>
+            <button type="button" class="preset" data-hex="#E4572E"><span class="preset__dot" style="--dot: #E4572E"></span><span data-i18n="preset.terracotta">Terracotta</span></button>
           </div>
         </div>
 
         <dl class="meta">
-          <div class="meta__row"><dt>Твій колір</dt><dd id="meta-anchor"></dd></div>
+          <div class="meta__row"><dt data-i18n="meta.anchor">Your color</dt><dd id="meta-anchor"></dd></div>
           <div class="meta__row"><dt>OKLCH</dt><dd id="meta-oklch"></dd></div>
-          <div class="meta__row"><dt>Кнопка, світла</dt><dd id="meta-on-accent"></dd></div>
+          <div class="meta__row"><dt data-i18n="meta.button">Button, light theme</dt><dd id="meta-on-accent"></dd></div>
         </dl>
       </div>
     </aside>
@@ -85,10 +108,10 @@
       <section class="section" id="scale" aria-labelledby="scale-title">
         <header class="section__head">
           <div>
-            <p class="eyebrow">02 / Шкала</p>
-            <h2 class="section__title" id="scale-title">Тональна шкала</h2>
+            <p class="eyebrow" data-i18n="scale.eyebrow">02 / Scale</p>
+            <h2 class="section__title" id="scale-title" data-i18n="scale.title">Tonal scale</h2>
           </div>
-          <p class="section__note">Клік по свотчу копіює hex</p>
+          <p class="section__note" data-i18n="scale.note">Click a swatch to copy its hex</p>
         </header>
         <div class="scales">
           <div class="scale">
@@ -105,15 +128,15 @@
       <section class="section" id="tokens" aria-labelledby="tokens-title">
         <header class="section__head">
           <div>
-            <p class="eyebrow">03 / Токени</p>
-            <h2 class="section__title" id="tokens-title">Семантичні токени</h2>
+            <p class="eyebrow" data-i18n="tokens.eyebrow">03 / Tokens</p>
+            <h2 class="section__title" id="tokens-title" data-i18n="tokens.title">Semantic tokens</h2>
           </div>
-          <p class="section__note">Компоненти беруть тільки їх, не примітиви</p>
+          <p class="section__note" data-i18n="tokens.note">Components use only these, not the primitives</p>
         </header>
         <div class="tokens-card">
           <table class="tokens">
             <thead>
-              <tr><th scope="col">Токен</th><th scope="col">Світла</th><th scope="col">Темна</th></tr>
+              <tr><th scope="col" data-i18n="tokens.column">Token</th><th scope="col" data-i18n="theme.light">Light</th><th scope="col" data-i18n="theme.dark">Dark</th></tr>
             </thead>
             <tbody id="tokens-body"></tbody>
           </table>
@@ -123,10 +146,10 @@
       <section class="section" id="contrast" aria-labelledby="contrast-title">
         <header class="section__head">
           <div>
-            <p class="eyebrow">04 / Контраст</p>
-            <h2 class="section__title" id="contrast-title">Перевірка на живому UI</h2>
+            <p class="eyebrow" data-i18n="contrast.eyebrow">04 / Contrast</p>
+            <h2 class="section__title" id="contrast-title" data-i18n="contrast.title">Checked on a live UI</h2>
           </div>
-          <p class="section__note">WCAG 2.2: текст 4.5:1, UI-елементи 3:1</p>
+          <p class="section__note" data-i18n="contrast.note">WCAG 2.2: text 4.5:1, UI elements 3:1</p>
         </header>
         <div class="compare">
           <article class="cmp" id="cmp-light"></article>
@@ -137,20 +160,20 @@
       <section class="section" id="export" aria-labelledby="export-title">
         <header class="section__head">
           <div>
-            <p class="eyebrow">05 / Експорт</p>
-            <h2 class="section__title" id="export-title">Забирай у проєкт</h2>
+            <p class="eyebrow" data-i18n="export.eyebrow">05 / Export</p>
+            <h2 class="section__title" id="export-title" data-i18n="export.title">Take it to your project</h2>
           </div>
         </header>
         <div class="export">
           <div class="export__bar">
-            <div class="tabs" role="tablist" aria-label="Формат експорту">
+            <div class="tabs" role="tablist" data-i18n-aria-label="export.format" aria-label="Export format">
               <button type="button" class="tab" role="tab" aria-selected="true">CSS</button>
-              <button type="button" class="tab" role="tab" aria-selected="false" aria-disabled="true" title="Буде в наступному кроці">Tailwind</button>
-              <button type="button" class="tab" role="tab" aria-selected="false" aria-disabled="true" title="Буде в наступному кроці">Figma JSON</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" aria-disabled="true" data-i18n-title="export.soon" title="Coming soon">Tailwind</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" aria-disabled="true" data-i18n-title="export.soon" title="Coming soon">Figma JSON</button>
             </div>
-            <button type="button" class="btn btn--outline btn--sm" id="copy-css">Копіювати</button>
+            <button type="button" class="btn btn--outline btn--sm" id="copy-css" data-i18n="copy">Copy</button>
           </div>
-          <pre class="export__code" tabindex="0" aria-label="CSS-код токенів"><code id="css-code"></code></pre>
+          <pre class="export__code" tabindex="0" data-i18n-aria-label="export.code" aria-label="CSS code of the tokens"><code id="css-code"></code></pre>
         </div>
       </section>
     </main>

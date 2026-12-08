@@ -1,11 +1,11 @@
 // UI: стан, рендер, події. Математика кольору в color.js, токени в tokens.js.
 import { normalizeHex, formatOklch, STEPS } from './color.js';
 import { buildTokens, checkContrast, toCss, TOKEN_NAMES } from './tokens.js';
+import { translate, translatePage, DEFAULT_LANG, LANG_KEY } from './i18n.js';
 
 // Збігається з першим пресетом в index.html (пресети лежать у розмітці, щоб панель не росла після JS).
 const DEFAULT_HEX = '#4F46E5';
 
-const HEX_ERROR = 'Потрібно 3 або 6 символів: цифри 0-9 і літери A-F.';
 const TOAST_MS = 1600;
 
 const $ = (selector) => document.querySelector(selector);
@@ -30,20 +30,24 @@ const el = {
   copyCss: $('#copy-css'),
   share: $('#share'),
   theme: $('#theme-toggle'),
+  lang: $('#lang-switch'),
   toast: $('#toast'),
 };
 
 const THEME_KEY = 'tokens-lab-theme';
 
-const state = { hex: DEFAULT_HEX, css: '' };
+// Мову вже виставив інлайн-скрипт у head (зі збереженої або англійська).
+const state = { hex: DEFAULT_HEX, css: '', lang: document.documentElement.lang };
+const t = (key, values) => translate(state.lang, key, values);
 
 // --- рендер ---
 
 function swatches(scale, anchor) {
   return STEPS.map((step) => {
     const hex = scale[step];
-    const mine = step === anchor ? '<span class="swatch__badge">твій</span>' : '';
-    return `<button type="button" class="swatch" data-copy="${hex}" aria-label="${step === anchor ? 'твій ' : ''}${step} ${hex.slice(1)}, копіювати hex">
+    const mine = step === anchor ? `<span class="swatch__badge">${t('swatch.mine')}</span>` : '';
+    const name = `${step === anchor ? `${t('swatch.mine')} ` : ''}${step} ${hex.slice(1)}, ${t('swatch.copy')}`;
+    return `<button type="button" class="swatch" data-copy="${hex}" aria-label="${name}">
       <span class="swatch__chip" style="--swatch: ${hex}">${mine}</span>
       <span class="swatch__step">${step}</span>
       <span class="swatch__hex">${hex.slice(1)}</span>
@@ -63,8 +67,8 @@ function tokenRows({ light, dark }) {
   return TOKEN_NAMES.map(
     (name) => `<tr>
       <td class="tokens__name">${name}</td>
-      ${tokenCell(light[name], 'Світла')}
-      ${tokenCell(dark[name], 'Темна')}
+      ${tokenCell(light[name], t('theme.light'))}
+      ${tokenCell(dark[name], t('theme.dark'))}
     </tr>`,
   ).join('');
 }
@@ -83,36 +87,36 @@ function renderCompare(root, title, theme) {
   root.innerHTML = `
     <div class="cmp__head">
       <h3 class="cmp__title">${title}</h3>
-      <span class="cmp__count">${passed}/${results.length} пройдено</span>
+      <span class="cmp__count">${t('cmp.passed', { passed, total: results.length })}</span>
     </div>
-    <div class="pv" role="img" aria-label="Приклад картки, поля і кнопок з токенами цієї теми">
+    <div class="pv" role="img" aria-label="${t('pv.label')}">
       <div class="pv-card">
         <div class="pv-line pv-line--split">
-          <span class="pv-muted">Підписка</span>
-          <span class="pv-status"><span class="pv-dot"></span>Активна ${note(byId['success-surface'])}</span>
+          <span class="pv-muted">${t('pv.subscription')}</span>
+          <span class="pv-status"><span class="pv-dot"></span>${t('pv.active')} ${note(byId['success-surface'])}</span>
         </div>
-        <div class="pv-line"><span class="pv-title">Pro для дизайнерів</span>${note(byId['text-surface'])}</div>
-        <p class="pv-desc">Безлімітні палітри, експорт у Figma і спільний доступ для команди.</p>
+        <div class="pv-line"><span class="pv-title">${t('pv.plan')}</span>${note(byId['text-surface'])}</div>
+        <p class="pv-desc">${t('pv.description')}</p>
         <div class="pv-field">
           <span class="pv-label">Email</span>
           <span class="pv-input">yourmail.gmail.com</span>
         </div>
-        <div class="pv-line"><span class="pv-error">Бракує @ в адресі</span>${note(byId['danger-surface'])}</div>
+        <div class="pv-line"><span class="pv-error">${t('pv.error')}</span>${note(byId['danger-surface'])}</div>
         <div class="pv-actions">
-          <span class="pv-btn pv-btn--primary">Оформити</span>
-          <span class="pv-btn pv-btn--primary pv-btn--hover">Наведення</span>
-          <span class="pv-btn pv-btn--outline">Пізніше</span>
+          <span class="pv-btn pv-btn--primary">${t('pv.subscribe')}</span>
+          <span class="pv-btn pv-btn--primary pv-btn--hover">${t('pv.hover')}</span>
+          <span class="pv-btn pv-btn--outline">${t('pv.later')}</span>
           ${note(byId['on-accent'])}
         </div>
       </div>
-      <div class="pv-foot"><span class="pv-muted">Оновлено 2 хв тому</span>${note(byId['muted-bg'])}</div>
+      <div class="pv-foot"><span class="pv-muted">${t('pv.updated')}</span>${note(byId['muted-bg'])}</div>
     </div>
     <ul class="pairs">
       ${results
         .map(
           (result) => `<li class="pair" style="--chip-bg: var(--pv-${result.bg}); --chip-fg: var(--pv-${result.fg})">
             <span class="pair__chip" aria-hidden="true">Aa</span>
-            <span class="pair__name">${result.label} <span class="pair__ref">· ${result.fg} / ${result.bg}</span></span>
+            <span class="pair__name">${t(`pair.${result.id}`)} <span class="pair__ref">· ${result.fg} / ${result.bg}</span></span>
             <span class="pair__result">
               <span class="pair__ratio">${result.ratio.toFixed(2)}:1</span>
               ${badge(result, result.level)}
@@ -139,8 +143,8 @@ function render() {
   el.brandScale.innerHTML = swatches(tokens.scales.brand, tokens.anchor);
   el.neutralScale.innerHTML = swatches(tokens.scales.neutral);
   el.tokensBody.innerHTML = tokenRows(tokens.themes);
-  renderCompare(el.light, 'Світла тема', tokens.themes.light);
-  renderCompare(el.dark, 'Темна тема', tokens.themes.dark);
+  renderCompare(el.light, t('cmp.light'), tokens.themes.light);
+  renderCompare(el.dark, t('cmp.dark'), tokens.themes.dark);
 
   state.css = toCss(tokens);
   el.css.textContent = state.css;
@@ -184,7 +188,7 @@ function onInput() {
   const text = el.input.value.replace(/^#/, '').replace(/\s/g, '').toUpperCase();
   if (el.input.value !== text) el.input.value = text;
 
-  if (/[^0-9A-F]/.test(text) || text.length > 6) return showError(HEX_ERROR);
+  if (/[^0-9A-F]/.test(text) || text.length > 6) return showError(t('hex.error'));
   if (text.length === 6) return setHex(`#${text}`);
   clearError();
 }
@@ -194,7 +198,7 @@ function commit() {
   if (!text) return setHex(state.hex);
   const hex = normalizeHex(text);
   if (hex) setHex(hex);
-  else showError(HEX_ERROR);
+  else showError(t('hex.error'));
 }
 
 el.input.addEventListener('input', onInput);
@@ -241,7 +245,7 @@ async function copyText(text) {
   } catch {
     ok = legacyCopy(text);
   }
-  showToast(ok ? 'Скопійовано' : 'Не вдалося скопіювати');
+  showToast(t(ok ? 'toast.copied' : 'toast.copyFailed'));
 }
 
 document.addEventListener('click', (event) => {
@@ -249,29 +253,54 @@ document.addEventListener('click', (event) => {
   if (target) copyText(target.dataset.copy);
 });
 
-// --- тема інтерфейсу ---
+// --- тема і мова інтерфейсу ---
 
-// Кнопка підписана тим, на що перемкне: у темній темі «Світла», у світлій «Темна».
+const THEME_LABELS = { dark: 'theme.light', light: 'theme.dark' };
+const currentTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
+// Кнопка підписана тим, на що перемкне: у темній темі «Light», у світлій «Dark».
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const toLight = theme === 'dark';
-  const label = toLight ? 'Світла' : 'Темна';
+  const label = t(THEME_LABELS[theme]);
   el.theme.textContent = label;
   // Доступна назва починається з видимого тексту (WCAG 2.5.3 Label in Name).
-  el.theme.setAttribute('aria-label', `${label}, перемкнути тему`);
+  el.theme.setAttribute('aria-label', t('theme.toggle', { label }));
+}
+
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Приватний режим: вибір просто не збережеться.
+  }
+}
+
+function applyLang(lang) {
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  translatePage(document, lang);
+  el.lang.setAttribute('aria-checked', String(lang === DEFAULT_LANG));
+  applyTheme(currentTheme());
+  if (!el.error.hidden) el.error.textContent = t('hex.error');
+  if (el.brandScale.children.length) render();
 }
 
 el.theme.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const theme = currentTheme() === 'dark' ? 'light' : 'dark';
   applyTheme(theme);
-  try {
-    localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // Приватний режим: тема просто не збережеться.
-  }
+  remember(THEME_KEY, theme);
 });
 
-applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+el.lang.addEventListener('click', () => {
+  const lang = state.lang === DEFAULT_LANG ? 'uk' : DEFAULT_LANG;
+  applyLang(lang);
+  remember(LANG_KEY, lang);
+});
+
+// Англійська вже в розмітці, тому на старті перекладаємо лише збережену українську.
+if (state.lang === DEFAULT_LANG) applyTheme(currentTheme());
+else applyLang(state.lang);
+delete document.documentElement.dataset.translating;
 
 el.copyCss.addEventListener('click', () => copyText(state.css));
 
@@ -320,9 +349,9 @@ async function share() {
   try {
     const { id } = await saved;
     history.replaceState(null, '', `/p/${id}`);
-    showToast((await copied) ? 'Посилання скопійовано' : 'Не вдалося скопіювати, посилання в адресному рядку');
+    showToast(t((await copied) ? 'toast.linkCopied' : 'toast.linkInAddressBar'));
   } catch {
-    showToast('Не вдалося зберегти палітру');
+    showToast(t('toast.saveFailed'));
   } finally {
     el.share.disabled = false;
     el.share.removeAttribute('aria-busy');
@@ -336,14 +365,14 @@ async function loadSharedPalette(id) {
   try {
     const response = await fetch(`/api/palettes/${id}`);
     if (response.status === 404) {
-      showToast('Палітру не знайдено');
+      showToast(t('toast.notFound'));
       return null;
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const { hex } = await response.json();
     return normalizeHex(hex);
   } catch {
-    showToast('Не вдалося завантажити палітру');
+    showToast(t('toast.loadFailed'));
     return null;
   }
 }
