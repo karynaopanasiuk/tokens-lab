@@ -204,6 +204,11 @@ a {
   top: 12px;
 }
 
+/* Збережена українська: поки JS не переклав розмітку, англійський текст не показуємо. */
+html[data-translating] body > * {
+  visibility: hidden;
+}
+
 /* --- кнопки --- */
 
 .btn {
@@ -271,6 +276,48 @@ a {
 .topbar__actions {
   display: flex;
   gap: 8px;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang__track {
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--line-field);
+}
+
+.lang__thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  transition: transform 0.15s ease;
+}
+
+/* Положення залежить від lang на <html>, тому правильне вже до JS. */
+:root[lang='en'] .lang__thumb {
+  transform: translateX(16px);
+}
+
+:root[lang='uk'] .lang__code[data-code='uk'],
+:root[lang='en'] .lang__code[data-code='en'] {
+  color: var(--ink);
 }
 
 .logo {
@@ -1059,7 +1106,8 @@ a {
     scroll-behavior: auto;
   }
 
-  .toast {
+  .toast,
+  .lang__thumb {
     transition: none;
   }
 }
@@ -1228,5 +1276,28 @@ a {
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
+  }
+}
+
+/* --- вузький екран: щоб шапка вмістила світч, від логотипа лишається квадрат --- */
+
+@media (max-width: 479px) {
+  .topbar__inner {
+    gap: 8px;
+  }
+
+  .logo {
+    min-width: 24px;
+    min-height: 40px;
+  }
+
+  .logo__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

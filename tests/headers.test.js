@@ -49,7 +49,7 @@ describe('public/_headers і functions/_lib/security.js', () => {
   });
 });
 
-describe('інлайн-скрипт теми', () => {
+describe('інлайн-скрипт теми і мови', () => {
   const pages = { 'index.html': read('public/index.html'), '404.html': read('public/404.html') };
 
   test('на кожній сторінці рівно один інлайн-скрипт, його sha256 збігається з CSP', () => {
@@ -68,13 +68,13 @@ describe('інлайн-скрипт теми', () => {
 
 describe('що CSP заборонила б', () => {
   test('у розмітці й шаблонах немає inline-обробників подій', () => {
-    for (const path of ['public/index.html', 'public/404.html', 'public/app.js']) {
+    for (const path of ['public/index.html', 'public/404.html', 'public/app.js', 'public/notfound.js']) {
       assert.doesNotMatch(read(path), /\son[a-z]+\s*=\s*["'`]/, path);
     }
   });
 
   test('сторінки і скрипти не звертаються до зовнішніх адрес', () => {
-    for (const path of ['public/index.html', 'public/404.html', 'public/app.js', 'public/tokens.js', 'public/color.js', 'public/styles.css']) {
+    for (const path of ['public/index.html', 'public/404.html', 'public/app.js', 'public/tokens.js', 'public/color.js', 'public/i18n.js', 'public/notfound.js', 'public/styles.css']) {
       const urls = (read(path).match(/https?:\/\/[^\s"'<>)]+/g) ?? []).filter((url) => url !== 'http://www.w3.org/2000/svg');
       assert.deepEqual(urls, [], path);
     }

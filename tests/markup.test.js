@@ -11,7 +11,7 @@ const css = read('public/styles.css');
 // Усе, що JS малює вже після першого малювання, зсуває сторінку. Цей набір тестів тримає в розмітці те,
 // що має бути на місці до JS, і приховування main до першого рендеру.
 describe('розмітка без стрибка макета', () => {
-  const presets = [...html.matchAll(/<button type="button" class="preset" data-hex="([^"]+)"><span class="preset__dot" style="--dot: ([^"]+)"><\/span>([^<]+)<\/button>/g)];
+  const presets = [...html.matchAll(/<button type="button" class="preset" data-hex="([^"]+)"><span class="preset__dot" style="--dot: ([^"]+)"><\/span><span data-i18n="preset\.[a-z]+">([^<]+)<\/span><\/button>/g)];
 
   test('чотири пресети лежать у index.html з валідним hex і кольором крапки', () => {
     assert.equal(presets.length, 4);
@@ -19,7 +19,7 @@ describe('розмітка без стрибка макета', () => {
       assert.equal(normalizeHex(hex), hex, `${name}: data-hex має бути нормалізованим #RRGGBB`);
       assert.equal(dot, hex, `${name}: колір крапки збігається з data-hex`);
     }
-    assert.deepEqual(presets.map((p) => p[3]), ['Індиго', 'Жовтий', 'Бірюза', 'Теракота']);
+    assert.deepEqual(presets.map((p) => p[3]), ['Indigo', 'Yellow', 'Teal', 'Terracotta']);
   });
 
   test('перший пресет це колір за замовчуванням в app.js', () => {

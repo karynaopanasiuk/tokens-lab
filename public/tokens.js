@@ -35,13 +35,13 @@ const TEXT_MIN = 4.5;
 const UI_MIN = 3;
 
 export const CONTRAST_PAIRS = [
-  { id: 'text-bg', fg: 'text', bg: 'bg', label: 'Текст на фоні', min: TEXT_MIN },
-  { id: 'muted-bg', fg: 'text-muted', bg: 'bg', label: 'Другорядний текст', min: TEXT_MIN },
-  { id: 'text-surface', fg: 'text', bg: 'surface', label: 'Текст у картці', min: TEXT_MIN },
-  { id: 'on-accent', fg: 'on-accent', bg: 'accent', label: 'Підпис кнопки', min: TEXT_MIN },
-  { id: 'accent-bg', fg: 'accent', bg: 'bg', label: 'Кнопка на фоні', min: UI_MIN },
-  { id: 'danger-surface', fg: 'danger', bg: 'surface', label: 'Помилка', min: TEXT_MIN },
-  { id: 'success-surface', fg: 'success', bg: 'surface', label: 'Успіх', min: TEXT_MIN },
+  { id: 'text-bg', fg: 'text', bg: 'bg', min: TEXT_MIN },
+  { id: 'muted-bg', fg: 'text-muted', bg: 'bg', min: TEXT_MIN },
+  { id: 'text-surface', fg: 'text', bg: 'surface', min: TEXT_MIN },
+  { id: 'on-accent', fg: 'on-accent', bg: 'accent', min: TEXT_MIN },
+  { id: 'accent-bg', fg: 'accent', bg: 'bg', min: UI_MIN },
+  { id: 'danger-surface', fg: 'danger', bg: 'surface', min: TEXT_MIN },
+  { id: 'success-surface', fg: 'success', bg: 'surface', min: TEXT_MIN },
 ];
 
 /**
@@ -131,9 +131,9 @@ export function buildTokens(input) {
 
 /** Сім перевірок контрасту однієї теми: коефіцієнт, рівень WCAG, чи досягнуто мінімум пари. */
 export function checkContrast(theme) {
-  return CONTRAST_PAIRS.map(({ id, fg, bg, label, min }) => {
+  return CONTRAST_PAIRS.map(({ id, fg, bg, min }) => {
     const ratio = contrastRatio(theme[fg].hex, theme[bg].hex);
-    return { id, label, fg, bg, min, ratio, level: wcagLevel(ratio), pass: ratio >= min };
+    return { id, fg, bg, min, ratio, level: wcagLevel(ratio), pass: ratio >= min };
   });
 }
 
