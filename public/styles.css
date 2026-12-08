@@ -73,7 +73,7 @@
 :root {
   color-scheme: light;
 
-  --page: #fcfcfb;
+  --page: #ffffff;
   --fill: #f4f3ef; /* підсвітка на білому: активна вкладка, наведення на кнопку */
   --card: #ffffff;
   --line: #e3e1d9;
