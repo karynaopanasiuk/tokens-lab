@@ -73,7 +73,8 @@
 :root {
   color-scheme: light;
 
-  --page: #f4f3ef;
+  --page: #fcfcfb;
+  --fill: #f4f3ef; /* підсвітка на білому: активна вкладка, наведення на кнопку */
   --card: #ffffff;
   --line: #e3e1d9;
   --line-field: #cfccc1;
@@ -114,6 +115,7 @@
   color-scheme: dark;
 
   --page: #141413;
+  --fill: #141413;
   --card: #1c1c1a;
   --line: #2e2d2a;
   --line-field: #46443f;
@@ -235,7 +237,7 @@ a {
 }
 
 .btn--outline:hover {
-  background: var(--page);
+  background: var(--fill);
 }
 
 .btn--sm {
@@ -978,7 +980,7 @@ a {
 
 .tab[aria-selected='true'] {
   padding: 8px 12px;
-  background: var(--page);
+  background: var(--fill);
   color: var(--ink);
 }
 
