@@ -76,6 +76,7 @@
   --page: #ffffff;
   --fill: #f4f3ef; /* підсвітка на білому: активна вкладка, наведення на кнопку */
   --card: #ffffff;
+  --segment-on: #f4f3ef; /* плашка вибраної мови */
   --line: #e3e1d9;
   --line-field: #cfccc1;
   --ink: #141413;
@@ -117,6 +118,7 @@
   --page: #141413;
   --fill: #141413;
   --card: #1c1c1a;
+  --segment-on: #2e2d2a;
   --line: #2e2d2a;
   --line-field: #46443f;
   --ink: #f4f3ef;
@@ -306,7 +308,7 @@ html[data-translating] body > * {
 /* Вибраний сегмент залежить від lang на <html>, тому правильний вже до JS. */
 :root[lang='uk'] .lang__option[data-code='uk'],
 :root[lang='en'] .lang__option[data-code='en'] {
-  background: var(--line);
+  background: var(--segment-on);
   color: var(--ink);
 }
 
