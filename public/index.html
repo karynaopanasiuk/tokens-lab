@@ -52,11 +52,10 @@
       </nav>
       <span class="topbar__spacer"></span>
       <div class="topbar__actions">
-        <button type="button" class="lang" id="lang-switch" role="switch" aria-checked="true" data-i18n-aria-label="lang.switch" aria-label="UA EN, English interface">
-          <span class="lang__code" data-code="uk" aria-hidden="true">UA</span>
-          <span class="lang__track" aria-hidden="true"><span class="lang__thumb"></span></span>
-          <span class="lang__code" data-code="en" aria-hidden="true">EN</span>
-        </button>
+        <div class="lang" id="lang-switch" role="group" data-i18n-aria-label="lang.group" aria-label="Interface language">
+          <button type="button" class="lang__option" data-code="uk" aria-pressed="false">UA</button>
+          <button type="button" class="lang__option" data-code="en" aria-pressed="true">EN</button>
+        </div>
         <button type="button" class="btn btn--outline" id="theme-toggle" aria-label="Light, switch theme">Light</button>
         <button type="button" class="btn btn--primary" id="share" data-i18n="share">Share</button>
       </div>
